@@ -1,2 +1,3 @@
-# Vejr
-Upload filerne i roden af GitHub-projektet vh-vejr. Aktivér GitHub Pages. Tre tryk på VH-logoet åbner administration.
+# Vejr og påklædning
+Vores Hverdag · 1.1.0
+GitHub Pages: vh-vejr
