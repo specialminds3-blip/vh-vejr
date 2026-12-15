@@ -22,9 +22,34 @@
 :root{--bg:#0f1115;--text:#e9edf3;--muted:#a7b0c0} html,body{background:var(--bg);color:var(--text)} .card{background:var(--panel)} #adminTrigger.vh-logo{width:60px;height:60px;right:10px;top:max(8px,env(safe-area-inset-top));z-index:6} .wrap{padding-top:76px} 
 </style>
 <link rel="stylesheet" href="../vh-faelles/vh-header.css"><script src="../vh-faelles/vh-header.js"></script><style>.vh-connected #adminTrigger{display:none!important}.vh-connected .wrap{padding-top:14px;min-height:calc(100dvh - var(--vh-actual-header,136px))}
-#sharedHeader{width:100%;min-width:0}#sharedHeader .vh-shared-header h1{padding:0;min-height:0;white-space:normal}#sharedHeader .vh-shared-header button{min-width:0;box-shadow:none}#sharedHeader .vh-shared-header{padding-top:max(8px,env(safe-area-inset-top))}</style><script>if(window.VHHeader)document.documentElement.classList.add("vh-connected");</script></head>
+#sharedHeader{width:100%;min-width:0}#sharedHeader .vh-shared-header h1{padding:0;min-height:0;white-space:normal}#sharedHeader .vh-shared-header button{min-width:0;box-shadow:none}#sharedHeader .vh-shared-header{padding-top:max(8px,env(safe-area-inset-top))}</style><script>if(window.VHHeader)document.documentElement.classList.add("vh-connected");</script>
+<style>
+/* Vejrvisning: fyld den ledige plads direkte under VH-headeren. */
+html, body { height: auto; min-height: 100%; }
+.vh-connected body { display: flex; flex-direction: column; min-height: 100dvh; }
+.vh-connected #sharedHeader { flex: 0 0 auto; }
+.vh-connected .wrap, .vh-connected .wrap.single {
+  flex: 1 0 auto; min-height: 0; height: auto; margin: 0;
+  padding: 8px; grid-template-columns: minmax(0,1fr); grid-template-rows: 1fr;
+}
+.wrap > .card[aria-label="Vejr"] { min-height: 0; padding: 16px 12px 10px; }
+.card[aria-label="Vejr"] .center { gap: clamp(6px,1.3dvh,16px); }
+#placeName { font-size: clamp(36px,10vw,76px); overflow-wrap: anywhere; }
+#weatherSummary { font-size: clamp(27px,7vw,52px); }
+#weatherIcon { font-size: clamp(84px, min(29vw,17dvh),160px); line-height: 1.1; margin: 0; }
+#tempLine { font-size: clamp(76px,min(25vw,16dvh),150px); }
+.card[aria-label="Vejr"] .speakBar { width: min(100%,420px); gap: 10px; margin-top: 8px; }
+.card[aria-label="Vejr"] .speakBtn { width: 100%; min-width: 0; font-size: clamp(23px,6vw,34px); padding: 15px 12px; min-height: 58px; }
+@media (max-height: 620px) and (orientation: landscape) {
+  .card[aria-label="Vejr"] .center { gap: 4px; }
+  #placeName { font-size: 32px; } #weatherSummary { font-size: 24px; }
+  #weatherIcon { font-size: 64px; } #tempLine { font-size: 60px; }
+  .card[aria-label="Vejr"] .speakBtn { min-height: 44px; padding: 8px; font-size: 22px; }
+}
+</style>
+</head>
 <body><div id="sharedHeader"></div><script>(function(){if(!window.VHHeader)return;try{const embedded=window.parent!==window;const h=VHHeader.mount(document.getElementById('sharedHeader'),{title:'Vejr og påklædning',logoUrl:'../vh-faelles/vh-logo.png',onAdmin:()=>{const b=document.getElementById('adminTrigger');if(b){b.click();b.click();b.click();}},onBack:embedded?()=>window.parent.postMessage({type:'VH_BACK'},location.origin):undefined});const measure=()=>document.documentElement.style.setProperty('--vh-actual-header',h.element.offsetHeight+'px');measure();if(window.ResizeObserver)new ResizeObserver(measure).observe(h.element);if(embedded)window.parent.postMessage({type:'VH_HEADER_READY'},location.origin);}catch(e){document.documentElement.classList.remove('vh-connected');document.getElementById('sharedHeader').replaceChildren();}})();</script>
-<button id="adminTrigger" class="vh-logo" aria-label="Administration, tre tryk"><img src="vh-logo.png" alt="VH"></button><div id="speechNotice" role="status" hidden></div><dialog id="adminDialog"><h2>Administration</h2><label>By <input id="cityQuery" placeholder="Søg efter by"></label><button id="searchCity">Søg</button><select id="cityResults" size="4" aria-label="Søgeresultater"></select><p id="cityStatus"></p><label hidden><input type="checkbox" id="showClock" disabled> Vis ur</label><label hidden><input type="checkbox" id="showWeather" disabled> Vis vejr</label><label><input type="checkbox" id="showClothes"> Vis påklædning</label><label><input type="checkbox" id="showSpeech"> Vis oplæsning</label><p id="adminError" role="alert"></p><button id="saveAdmin">Gem</button><button id="cancelAdmin">Annuller</button><p>Vejr og påklædning · 1.1.4</p></dialog><div class="wrap">
+<button id="adminTrigger" class="vh-logo" aria-label="Administration, tre tryk"><img src="vh-logo.png" alt="VH"></button><div id="speechNotice" role="status" hidden></div><dialog id="adminDialog"><h2>Administration</h2><label>By <input id="cityQuery" placeholder="Søg efter by"></label><button id="searchCity">Søg</button><select id="cityResults" size="4" aria-label="Søgeresultater"></select><p id="cityStatus"></p><label hidden><input type="checkbox" id="showClock" disabled> Vis ur</label><label hidden><input type="checkbox" id="showWeather" disabled> Vis vejr</label><label><input type="checkbox" id="showClothes"> Vis påklædning</label><label><input type="checkbox" id="showSpeech"> Vis oplæsning</label><p id="adminError" role="alert"></p><button id="saveAdmin">Gem</button><button id="cancelAdmin">Annuller</button><p>Vejr og påklædning · 1.1.5</p></dialog><div class="wrap">
 <section hidden class="card" aria-label="Ur"><div class="center"><h1 class="headline" id="weekdayBig">—</h1><p class="dateLine" id="dateLine">—</p><p class="bigTime" id="timeLine">—:—</p><p class="dayPart" id="dayPartLine">—</p><div class="speakBar"><button class="speakBtn" id="speakClockBtn" type="button">🔊 Læs op</button></div></div></section>
 <section class="card" aria-label="Vejr"><div class="center"><h1 class="headline" id="placeName">Nørholm</h1><p class="weatherDesc" id="weatherSummary">Henter vejr…</p><div class="weatherIcon" id="weatherIcon">⛅</div><p class="bigTemp" id="tempLine">—°</p><div class="speakBar"><button class="speakBtn" id="speakWeatherBtn" type="button">🔊 Læs op</button><button class="speakBtn clothesBtn" id="clothesBtn" type="button">👕 Påklædning</button></div></div><div class="rightFooter"><div class="updated" id="updatedLine">Sidst opdateret: —</div></div></section>
 </div>
