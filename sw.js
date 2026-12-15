@@ -1,5 +1,5 @@
 
-const CACHE='vh-vejr-1.1.4';
+const CACHE='vh-vejr-1.1.5';
 
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./vh-logo.png','./vh-theme.css']))));
 
