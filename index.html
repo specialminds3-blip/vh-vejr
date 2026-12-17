@@ -47,9 +47,30 @@ html, body { height: auto; min-height: 100%; }
   .card[aria-label="Vejr"] .speakBtn { min-height: 44px; padding: 8px; font-size: 22px; }
 }
 </style>
+
+<style>
+/* Fyld skærmen fra toppen, uden lodret centrering. */
+html, body { min-height: 100%; }
+body { display: flex; flex-direction: column; min-height: 100dvh; }
+#sharedHeader { flex: 0 0 auto; }
+.wrap, .wrap.single, .vh-connected .wrap, .vh-connected .wrap.single {
+  flex: 1 0 auto; min-height: 0; height: auto;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr;
+}
+.vh-connected .wrap, .vh-connected .wrap.single { padding: 4px 8px 8px; }
+.wrap > .card[aria-label="Vejr"] { padding-top: 8px; }
+.card[aria-label="Vejr"] .center {
+  justify-content: space-between; gap: clamp(6px, 1.2dvh, 16px);
+}
+#placeName { margin-top: 0; }
+.card[aria-label="Vejr"] .speakBar { flex-shrink: 0; }
+@media (max-height: 620px) and (orientation: landscape) {
+  .card[aria-label="Vejr"] .center { gap: 4px; }
+}
+</style>
 </head>
 <body><div id="sharedHeader"></div><script>(function(){if(!window.VHHeader)return;try{const embedded=window.parent!==window;const h=VHHeader.mount(document.getElementById('sharedHeader'),{title:'Vejr og påklædning',logoUrl:'../vh-faelles/vh-logo.png',onAdmin:()=>{const b=document.getElementById('adminTrigger');if(b){b.click();b.click();b.click();}},onBack:embedded?()=>window.parent.postMessage({type:'VH_BACK'},location.origin):undefined});const measure=()=>document.documentElement.style.setProperty('--vh-actual-header',h.element.offsetHeight+'px');measure();if(window.ResizeObserver)new ResizeObserver(measure).observe(h.element);if(embedded)window.parent.postMessage({type:'VH_HEADER_READY'},location.origin);}catch(e){document.documentElement.classList.remove('vh-connected');document.getElementById('sharedHeader').replaceChildren();}})();</script>
-<button id="adminTrigger" class="vh-logo" aria-label="Administration, tre tryk"><img src="vh-logo.png" alt="VH"></button><div id="speechNotice" role="status" hidden></div><dialog id="adminDialog"><h2>Administration</h2><label>By <input id="cityQuery" placeholder="Søg efter by"></label><button id="searchCity">Søg</button><select id="cityResults" size="4" aria-label="Søgeresultater"></select><p id="cityStatus"></p><label hidden><input type="checkbox" id="showClock" disabled> Vis ur</label><label hidden><input type="checkbox" id="showWeather" disabled> Vis vejr</label><label><input type="checkbox" id="showClothes"> Vis påklædning</label><label><input type="checkbox" id="showSpeech"> Vis oplæsning</label><p id="adminError" role="alert"></p><button id="saveAdmin">Gem</button><button id="cancelAdmin">Annuller</button><p>Vejr og påklædning · 1.1.5</p></dialog><div class="wrap">
+<button id="adminTrigger" class="vh-logo" aria-label="Administration, tre tryk"><img src="vh-logo.png" alt="VH"></button><div id="speechNotice" role="status" hidden></div><dialog id="adminDialog"><h2>Administration</h2><label>By <input id="cityQuery" placeholder="Søg efter by"></label><button id="searchCity">Søg</button><select id="cityResults" size="4" aria-label="Søgeresultater"></select><p id="cityStatus"></p><label hidden><input type="checkbox" id="showClock" disabled> Vis ur</label><label hidden><input type="checkbox" id="showWeather" disabled> Vis vejr</label><label><input type="checkbox" id="showClothes"> Vis påklædning</label><label><input type="checkbox" id="showSpeech"> Vis oplæsning</label><p id="adminError" role="alert"></p><button id="saveAdmin">Gem</button><button id="cancelAdmin">Annuller</button><p>Vejr og påklædning · 1.1.6</p></dialog><div class="wrap">
 <section hidden class="card" aria-label="Ur"><div class="center"><h1 class="headline" id="weekdayBig">—</h1><p class="dateLine" id="dateLine">—</p><p class="bigTime" id="timeLine">—:—</p><p class="dayPart" id="dayPartLine">—</p><div class="speakBar"><button class="speakBtn" id="speakClockBtn" type="button">🔊 Læs op</button></div></div></section>
 <section class="card" aria-label="Vejr"><div class="center"><h1 class="headline" id="placeName">Nørholm</h1><p class="weatherDesc" id="weatherSummary">Henter vejr…</p><div class="weatherIcon" id="weatherIcon">⛅</div><p class="bigTemp" id="tempLine">—°</p><div class="speakBar"><button class="speakBtn" id="speakWeatherBtn" type="button">🔊 Læs op</button><button class="speakBtn clothesBtn" id="clothesBtn" type="button">👕 Påklædning</button></div></div><div class="rightFooter"><div class="updated" id="updatedLine">Sidst opdateret: —</div></div></section>
 </div>
