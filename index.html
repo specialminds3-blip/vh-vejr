@@ -68,14 +68,154 @@ body { display: flex; flex-direction: column; min-height: 100dvh; }
   .card[aria-label="Vejr"] .center { gap: 4px; }
 }
 </style>
-</head>
+<style>
+.vh-color-editor{margin:12px 0;color:#203040}
+.vh-color-label{font-weight:700;margin-bottom:8px}
+.vh-color-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.vh-color-editor .vh-color-choice{box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-width:0;min-height:76px;margin:0;padding:7px 3px;border:2px solid #c6d0d6;border-radius:12px;background:#fff;color:#203040;font:600 15px/1.2 system-ui,sans-serif;text-align:center;cursor:pointer}
+.vh-color-choice[aria-pressed=true],.vh-color-choice[data-selected=true]{border:3px solid #21834e;padding:6px 2px;box-shadow:0 0 0 1px #21834e}
+.vh-color-swatch{display:block;width:90%;height:28px;border:1px solid #aeb8bf;border-radius:6px}
+.vh-color-white{background:#fff}.vh-color-black{background:#000}.vh-color-custom{background:linear-gradient(90deg,#f36c6c,#f4d15d,#58c783,#54a5d9,#9675dc,#ea87b0)}
+.vh-color-editor input[type=color]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.vh-color-choice:focus-within,.vh-color-choice:focus-visible{outline:3px solid #2469a8;outline-offset:2px}
+.vh-color-editor .vh-color-reset{margin:7px 0 0;padding:6px 4px;min-height:38px;border:0;background:transparent;color:#2469a8;font:600 14px system-ui,sans-serif;text-decoration:underline}
+.vh-color-editor .vh-color-current{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:14px system-ui,sans-serif}
+.vh-color-current .vh-preview{width:24px;height:24px;border:1px solid #aeb8bf;border-radius:5px}
+
+#adminDialog .vh-view-settings{padding:10px 12px;margin:12px 0;border:1px solid #c6d0d6;border-radius:12px;background:#f5f7f9;color:#203040}
+#adminDialog .vh-view-settings summary{font:700 18px system-ui,sans-serif;cursor:pointer;padding:7px 0}
+#adminDialog .vh-view-settings label.vh-direction-label{display:block;margin:10px 0 4px;padding:0;font:600 16px system-ui,sans-serif}
+#adminDialog .vh-view-settings select{width:100%;min-height:44px;background:white;color:#203040;border:1px solid #aeb8bf;border-radius:8px;padding:8px;font:inherit}
+#adminDialog .vh-view-hint{font:14px/1.4 system-ui,sans-serif;color:#526778;margin:5px 0 10px}
+#adminDialog .vh-color-editor .vh-color-choice{font:600 15px/1.2 system-ui,sans-serif;padding:7px 3px;margin:0;line-height:1.2}
+#adminDialog .vh-color-editor .vh-color-choice[aria-pressed=true],#adminDialog .vh-color-editor .vh-color-choice[data-selected=true]{padding:6px 2px}
+#adminDialog .vh-color-editor .vh-color-reset{padding:6px 4px;margin:7px 0 0;font:600 14px system-ui,sans-serif;background:transparent;color:#2469a8}
+
+/* Fælles Læs op-knap – samme layout i alle VH-apps. */
+.vh-read-footer{box-sizing:border-box;display:flex;justify-content:center;align-items:center;min-width:0;max-width:none;padding:8px max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));margin:0}
+button.vh-read-button{box-sizing:border-box;display:block;width:100%;max-width:1000px;min-width:0;min-height:56px;margin:0;padding:8px 4px;border:2px solid #8bd5a6;border-radius:14px;background:linear-gradient(180deg,#287a53,#18563a);color:#fff;font:700 clamp(18px,2.8vw,26px)/1.15 system-ui,sans-serif;text-align:center;cursor:pointer;overflow-wrap:anywhere;box-shadow:none}
+button.vh-read-button[aria-pressed=true]{color:#071e11;background:linear-gradient(180deg,#3bdb86,#138647);animation:channelPulse 1.8s ease-in-out infinite}
+button.vh-read-button:focus-visible{outline:3px solid #78bdf1;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){button.vh-read-button[aria-pressed=true]{animation:none}}
+
+
+@keyframes channelPulse{
+ 0%,100%{box-shadow:0 0 0 2px #8cf0ad,0 0 8px #2ee57b55}
+ 50%{box-shadow:0 0 0 4px #b6fbc9,0 0 22px 4px #2ee57baa}
+}
+
+:root[data-vh-custom-background="true"]{--bg:var(--vh-view-bg);--panel:var(--vh-view-bg);--text:var(--vh-view-fg);--muted:var(--vh-view-fg)}
+#adminDialog .vh-color-editor input[type=color]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0}
+#adminDialog .vh-color-editor button.vh-color-choice,#adminDialog .vh-color-editor label.vh-color-choice{display:flex;margin:0}
+#adminDialog .vh-color-editor .vh-color-reset{margin:7px 0 0}
+.popup{color:#f1f5fa}
+body{min-height:100dvh;padding-bottom:var(--vh-read-height,72px)}
+#vhReadFooter{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg)}
+#speechNotice{bottom:var(--vh-read-height,72px);color:white;padding:6px}
+.card[aria-label="Vejr"] #clothesBtn{background:#344554;color:#fff;border:2px solid #718695}
+.card[aria-label="Vejr"] #clothesBtn:hover{background:#445b69}
+.popup .popupActions{position:sticky;bottom:0;padding:8px 0 2px;background:#1d2735;z-index:1}
+button.vh-read-button:disabled{opacity:.55;cursor:default}
+@media (orientation:landscape) and (max-height:620px){
+ .card[aria-label="Vejr"] .center{gap:4px;justify-content:center}
+ .card[aria-label="Vejr"] .speakBar{margin-top:0}
+ #placeName{font-size:clamp(23px,6dvh,34px)}
+ #weatherSummary{font-size:clamp(18px,4.7dvh,26px)}
+ #weatherIcon{font-size:clamp(42px,12dvh,76px)}
+ #tempLine{font-size:clamp(38px,11dvh,68px)}
+ .card[aria-label="Vejr"] #clothesBtn{padding:7px;min-height:44px;font-size:20px}
+}
+
+</style></head>
 <body><div id="sharedHeader"></div><script>(function(){if(!window.VHHeader)return;try{const embedded=window.parent!==window;const h=VHHeader.mount(document.getElementById('sharedHeader'),{title:'Vejr og påklædning',logoUrl:'../vh-faelles/vh-logo.png',onAdmin:()=>{const b=document.getElementById('adminTrigger');if(b){b.click();b.click();b.click();}},onBack:embedded?()=>window.parent.postMessage({type:'VH_BACK'},location.origin):undefined});const measure=()=>document.documentElement.style.setProperty('--vh-actual-header',h.element.offsetHeight+'px');measure();if(window.ResizeObserver)new ResizeObserver(measure).observe(h.element);if(embedded)window.parent.postMessage({type:'VH_HEADER_READY'},location.origin);}catch(e){document.documentElement.classList.remove('vh-connected');document.getElementById('sharedHeader').replaceChildren();}})();</script>
-<button id="adminTrigger" class="vh-logo" aria-label="Administration, tre tryk"><img src="vh-logo.png" alt="VH"></button><div id="speechNotice" role="status" hidden></div><dialog id="adminDialog"><h2>Administration</h2><label>By <input id="cityQuery" placeholder="Søg efter by"></label><button id="searchCity">Søg</button><select id="cityResults" size="4" aria-label="Søgeresultater"></select><p id="cityStatus"></p><label hidden><input type="checkbox" id="showClock" disabled> Vis ur</label><label hidden><input type="checkbox" id="showWeather" disabled> Vis vejr</label><label><input type="checkbox" id="showClothes"> Vis påklædning</label><label><input type="checkbox" id="showSpeech"> Vis oplæsning</label><p id="adminError" role="alert"></p><button id="saveAdmin">Gem</button><button id="cancelAdmin">Annuller</button><p>Vejr og påklædning · 1.1.6</p></dialog><div class="wrap">
-<section hidden class="card" aria-label="Ur"><div class="center"><h1 class="headline" id="weekdayBig">—</h1><p class="dateLine" id="dateLine">—</p><p class="bigTime" id="timeLine">—:—</p><p class="dayPart" id="dayPartLine">—</p><div class="speakBar"><button class="speakBtn" id="speakClockBtn" type="button">🔊 Læs op</button></div></div></section>
-<section class="card" aria-label="Vejr"><div class="center"><h1 class="headline" id="placeName">Nørholm</h1><p class="weatherDesc" id="weatherSummary">Henter vejr…</p><div class="weatherIcon" id="weatherIcon">⛅</div><p class="bigTemp" id="tempLine">—°</p><div class="speakBar"><button class="speakBtn" id="speakWeatherBtn" type="button">🔊 Læs op</button><button class="speakBtn clothesBtn" id="clothesBtn" type="button">👕 Påklædning</button></div></div><div class="rightFooter"><div class="updated" id="updatedLine">Sidst opdateret: —</div></div></section>
+<button id="adminTrigger" class="vh-logo" aria-label="Administration, tre tryk"><img src="vh-logo.png" alt="VH"></button><div id="speechNotice" role="status" hidden></div><dialog id="adminDialog"><h2>Administration</h2><details class="vh-view-settings" id="vhViewDetails"><summary>Visningsindstillinger</summary>
+<label class="vh-direction-label" for="vhViewDirection">Skærmretning</label>
+<select id="vhViewDirection"><option value="default">Standard (enhedsafhængig)</option><option value="portrait">Lodret</option><option value="landscape">Vandret</option></select>
+<p class="vh-view-hint" id="vhViewHint">Skærmretningen synkroniseres med Vores Hverdag.</p>
+<div class="vh-color-editor" id="viewColor"><div class="vh-color-label">Baggrundsfarve</div><div class="vh-color-choices" role="group" aria-label="Baggrundsfarve">
+<button type="button" class="vh-color-choice" data-color="#ffffff" aria-pressed="false"><span class="vh-color-swatch vh-color-white"></span>Hvid</button>
+<button type="button" class="vh-color-choice" data-color="#000000" aria-pressed="false"><span class="vh-color-swatch vh-color-black"></span>Sort</button>
+<label class="vh-color-choice vh-palette"><span class="vh-color-swatch vh-color-custom"></span>Vælg farve<input type="color" id="viewColorInput" aria-label="Vælg en valgfri baggrundsfarve"></label>
+</div><div class="vh-color-current"><span class="vh-preview"></span><span class="vh-current-text"></span></div><button type="button" class="vh-color-reset">Gendan standardbaggrund</button></div></details><label>By <input id="cityQuery" placeholder="Søg efter by"></label><button id="searchCity">Søg</button><select id="cityResults" size="4" aria-label="Søgeresultater"></select><p id="cityStatus"></p><label hidden><input type="checkbox" id="showClock" disabled> Vis ur</label><label hidden><input type="checkbox" id="showWeather" disabled> Vis vejr</label><label><input type="checkbox" id="showClothes"> Vis påklædning</label><label><input type="checkbox" id="showSpeech"> Vis oplæsning</label><p id="adminError" role="alert"></p><button id="saveAdmin">Gem</button><button id="cancelAdmin">Annuller</button><p>Vejr og påklædning · 1.1.7</p></dialog><div class="wrap">
+<section hidden class="card" aria-label="Ur"><div class="center"><h1 class="headline" id="weekdayBig">—</h1><p class="dateLine" id="dateLine">—</p><p class="bigTime" id="timeLine">—:—</p><p class="dayPart" id="dayPartLine">—</p><div class="speakBar"><button class="vh-read-button" id="speakClockBtn" type="button" aria-pressed="false">🔊 Læs op</button></div></div></section>
+<section class="card" aria-label="Vejr"><div class="center"><h1 class="headline" id="placeName">Nørholm</h1><p class="weatherDesc" id="weatherSummary">Henter vejr…</p><div class="weatherIcon" id="weatherIcon">⛅</div><p class="bigTemp" id="tempLine">—°</p><div class="speakBar"><button class="speakBtn clothesBtn" id="clothesBtn" type="button">👕 Påklædning</button></div></div><div class="rightFooter"><div class="updated" id="updatedLine">Sidst opdateret: —</div></div></section>
 </div>
-<div class="popupBackdrop" id="clothesBackdrop" aria-hidden="true"><section class="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle"><button class="closePopup" id="closeClothesBtn" type="button" aria-label="Luk">×</button><h2 id="popupTitle">👕 Hvad skal jeg have på?</h2><p class="popupWeather" id="popupWeather"></p><div class="outfits" id="outfits"></div><p class="recommendation" id="recommendation"></p><div class="popupActions"><button class="speakBtn popupSpeak" id="speakClothesBtn" type="button">🔊 Læs op</button></div></section></div>
+<footer class="vh-read-footer" id="vhReadFooter"><button class="vh-read-button" id="speakWeatherBtn" type="button" aria-pressed="false">🔊 Læs op</button></footer>
+<div class="popupBackdrop" id="clothesBackdrop" aria-hidden="true"><section class="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle"><button class="closePopup" id="closeClothesBtn" type="button" aria-label="Luk">×</button><h2 id="popupTitle">👕 Hvad skal jeg have på?</h2><p class="popupWeather" id="popupWeather"></p><div class="outfits" id="outfits"></div><p class="recommendation" id="recommendation"></p><div class="popupActions"><button class="vh-read-button" id="speakClothesBtn" type="button" aria-pressed="false">🔊 Læs op</button></div></section></div>
 <script>
+function vhValidColor(value){return typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)}
+function vhColorEditor(root,initial,defaultColor){
+ const input=root.querySelector('input[type=color]');
+ const buttons=[...root.querySelectorAll('button[data-color]')];
+ const palette=root.querySelector('.vh-palette'),preview=root.querySelector('.vh-preview'),label=root.querySelector('.vh-current-text');
+ function set(value){
+  value=vhValidColor(value)?value.toLowerCase():'';
+  root.dataset.value=value;
+  input.value=value||defaultColor;
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.color===value));
+  palette.dataset.selected=String(!!value&&!buttons.some(b=>b.dataset.color===value));
+  preview.style.backgroundColor=value||defaultColor;
+  label.textContent=value==='#ffffff'?'Hvid':value==='#000000'?'Sort':value?'Valgt farve':'Standardbaggrund';
+ }
+ for(const b of buttons)b.onclick=()=>set(b.dataset.color);
+ input.oninput=input.onchange=()=>set(input.value);
+ const reset=root.querySelector('.vh-color-reset');if(reset)reset.onclick=()=>set('');
+ set(initial);
+}
+
+const VH_VIEW_ID='vejr', VH_VIEW_DEFAULT='#0f1115', VH_VIEW_PORTAL_KEY='aes-portal-settings-v1',
+ VH_VIEW_LOCAL_KEY='vh-view-local-v1:'+VH_VIEW_ID;
+function vhViewOrientation(v){return ['default','portrait','landscape'].includes(v)?v:'default'}
+function vhViewRecord(){
+ try{
+  const portal=JSON.parse(localStorage.getItem(VH_VIEW_PORTAL_KEY));
+  const app=Array.isArray(portal?.apps)?portal.apps.find(a=>{
+   try{const u=new URL(a.url,location.href);return u.origin===location.origin&&u.pathname.split('/')[1]==='vh-'+VH_VIEW_ID}catch{return false}
+  }):null;
+  if(app)return {portal,app};
+ }catch{}
+ return null;
+}
+function vhReadView(){
+ let saved=vhViewRecord()?.app;
+ if(!saved)try{saved=JSON.parse(localStorage.getItem(VH_VIEW_LOCAL_KEY))}catch{}
+ return {orientation:vhViewOrientation(saved?.orientation),background:vhValidColor(saved?.background)?saved.background.toLowerCase():''};
+}
+function vhViewPaint(){
+ const view=vhReadView(),root=document.documentElement;
+ const color=view.background||VH_VIEW_DEFAULT;
+ const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16));
+ // WCAG relative luminance: choose black/dark or white with stronger contrast.
+ const lin=rgb.map(n=>{n/=255;return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4)});
+ const lum=lin[0]*.2126+lin[1]*.7152+lin[2]*.0722;
+ root.style.setProperty('--vh-view-bg',color);
+ root.style.setProperty('--vh-view-fg',view.background?(lum>.179?'#000000':'#ffffff'):'#e9edf3');
+ root.dataset.vhCustomBackground=view.background?'true':'false';
+}
+function vhViewOpen(){
+ const v=vhReadView();
+ document.getElementById('vhViewDetails').open=false;
+ document.getElementById('vhViewDirection').value=v.orientation;
+ document.getElementById('vhViewHint').textContent=window.parent===window?
+ 'Retningen gælder, når appen åbnes fra Vores Hverdag. Ved direkte åbning følger appen enhedens skærmretning.':
+ 'Skærmretningen synkroniseres med portalens samlede oversigt.';
+ vhColorEditor(document.getElementById('viewColor'),v.background,VH_VIEW_DEFAULT);
+}
+function vhViewSave(){
+ const view={orientation:vhViewOrientation(document.getElementById('vhViewDirection').value),background:document.getElementById('viewColor').dataset.value||''};
+ const record=vhViewRecord();
+ if(record){
+  record.app.orientation=view.orientation;
+  if(vhValidColor(view.background))record.app.background=view.background;else delete record.app.background;
+  localStorage.setItem(VH_VIEW_PORTAL_KEY,JSON.stringify(record.portal));
+ }else localStorage.setItem(VH_VIEW_LOCAL_KEY,JSON.stringify(view));
+ vhViewPaint();
+ if(window.parent!==window)window.parent.postMessage({type:'VH_VIEW_CHANGED'},location.origin);
+}
+vhViewPaint();
+window.addEventListener('storage',e=>{if(e.key===VH_VIEW_PORTAL_KEY||e.key===VH_VIEW_LOCAL_KEY)vhViewPaint()});
+
+
 const KEY='vh-vejr-settings-v1';let cfg={name:'Nørholm',lat:57.037145,lon:9.737577,showClock:true,showWeather:true,showClothes:true,showSpeech:true};try{cfg={...cfg,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 cfg.showClock=false;cfg.showWeather=true;
 const dkWeekdays=["Søndag","Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag"];
@@ -94,16 +234,29 @@ setInterval(fetchWeather,15*60*1000);window.addEventListener("online",fetchWeath
 const synth=window.speechSynthesis;
 const useFully=typeof fully!=='undefined' && typeof fully.textToSpeech==='function';
 const usePortalFully=useFully && window.parent!==window && new URLSearchParams(location.search).get('vhPortal')==='1';
-let utterance=null,voices=[],speechTimer,sequence=0;
+let utterance=null,voices=[],speechTimer,sequence=0,activeSpeechButton='';
+function paintSpeechButton(id=''){
+ activeSpeechButton=id;
+ for(const name of ['speakClockBtn','speakWeatherBtn','speakClothesBtn']){
+  const b=el(name),active=name===id;
+  b.textContent=active?'■ Stop oplæsning':'🔊 Læs op';
+  b.setAttribute('aria-pressed',String(active));
+ }
+}
+const readFooter=el('vhReadFooter');
+function measureReadFooter(){document.documentElement.style.setProperty('--vh-read-height',readFooter.hidden?'0px':readFooter.offsetHeight+'px')}
+if(window.ResizeObserver)new ResizeObserver(measureReadFooter).observe(readFooter);
+window.addEventListener('resize',measureReadFooter);
+
 function refreshVoices(){voices=synth?.getVoices()||[]}
 refreshVoices();synth?.addEventListener('voiceschanged',refreshVoices);
 function finishSpeech(error=false){
-    utterance=null;clearTimeout(speechTimer);
+    utterance=null;clearTimeout(speechTimer);paintSpeechButton();
     if(error){const n=el('speechNotice');n.textContent='Oplæsning kunne ikke startes. Prøv igen.';n.hidden=false;}
     maybeUpdate();
 }
 function stopSpeech(){
-    const active=utterance;utterance=null;clearTimeout(speechTimer);
+    const active=utterance;utterance=null;clearTimeout(speechTimer);paintSpeechButton();
     try{if(active?.id && usePortalFully)window.parent.postMessage({type:'VH_TTS_STOP',id:active.id},location.origin);
     else if(useFully){if(typeof fully.stopTextToSpeech==='function')fully.stopTextToSpeech();}
     else synth?.cancel();}catch(e){}
@@ -116,11 +269,11 @@ window.addEventListener('message',e=>{
     if(e.data.type==='VH_TTS_DONE')finishSpeech();
     else if(e.data.type==='VH_TTS_ERROR')finishSpeech(true);
 });
-function speak(text){
+function speak(text,buttonId){
     const n=el('speechNotice');n.hidden=true;
-    if(utterance){stopSpeech();return;}
+    if(utterance){const same=activeSpeechButton===buttonId;stopSpeech();if(same)return;}
     if(useFully){
-        const active={id:Date.now()+'-'+(++sequence)};utterance=active;
+        const active={id:Date.now()+'-'+(++sequence)};utterance=active;paintSpeechButton(buttonId);
         speechTimer=setTimeout(()=>{if(utterance===active)stopSpeech()},Math.max(30000,text.length*150+15000));
         try{
             if(usePortalFully)window.parent.postMessage({type:'VH_TTS_START',id:active.id,text},location.origin);
@@ -132,7 +285,7 @@ function speak(text){
         return;
     }
     if(!synth){n.textContent='Oplæsning understøttes ikke';n.hidden=false;return;}
-    const u=new SpeechSynthesisUtterance(text);utterance=u;u.lang='da-DK';u.rate=.9;
+    const u=new SpeechSynthesisUtterance(text);utterance=u;paintSpeechButton(buttonId);u.lang='da-DK';u.rate=.9;
     refreshVoices();const v=voices.find(v=>v.lang.toLowerCase().startsWith('da'));if(v)u.voice=v;
     u.onstart=()=>{if(utterance===u)clearTimeout(speechTimer)};
     u.onend=()=>{if(utterance===u)finishSpeech()};
@@ -141,8 +294,8 @@ function speak(text){
     try{synth.speak(u)}catch(e){finishSpeech(true)}
 }
 window.addEventListener('pagehide',()=>{if(utterance)stopSpeech()});
-function speakClock(){speak(`${el("weekdayBig").textContent}. Dato ${el("dateLine").textContent}. Klokken er ${el("timeLine").textContent}. Det er ${el("dayPartLine").textContent}.`)}
-function speakWeather(){if(!currentWeather){speak("Vejret kan ikke hentes lige nu.");return}const place=el("placeName").textContent,desc=el("weatherSummary").textContent,temp=el("tempLine").textContent.replace("°","");speak(`I ${place} er der lige nu ${desc.toLowerCase()} og temperaturen er ${temp} grader.`)}
+function speakClock(){speak(`${el("weekdayBig").textContent}. Dato ${el("dateLine").textContent}. Klokken er ${el("timeLine").textContent}. Det er ${el("dayPartLine").textContent}.`,'speakClockBtn')}
+function speakWeather(){if(!currentWeather){speak("Vejret kan ikke hentes lige nu.","speakWeatherBtn");return}const place=el("placeName").textContent,desc=el("weatherSummary").textContent,temp=el("tempLine").textContent.replace("°","");speak(`I ${place} er der lige nu ${desc.toLowerCase()} og temperaturen er ${temp} grader.`,'speakWeatherBtn')}
 el("speakClockBtn").addEventListener("click",speakClock);el("speakWeatherBtn").addEventListener("click",speakWeather);
 function getClothing(w){const t=w.temp,code=w.code,wind=w.wind;const rainy=[51,53,55,61,63,65,80,81,82,95,96,99].includes(code),snowy=[71,73,75,77,85,86].includes(code),windy=wind>=30;let items=[];
 if(t<0){items=[['🧥','Vinterjakke'],['🧶','Varm trøje'],['👖','Lange bukser'],['🧤','Handsker'],['🧣','Halstørklæde'],['🧢','Varm hue']]}else if(t<8){items=[['🧥','Varm jakke'],['🧶','Varm trøje'],['👖','Lange bukser'],['🧦','Varme sokker']]}else if(t<15){items=[['🧥','Jakke'],['👕','Bluse'],['👖','Lange bukser']]}else if(t<21){items=[['👕','Bluse eller T-shirt'],['👖','Lange bukser'],['🧥','Let jakke']]}else{items=[['👕','T-shirt'],['🩳','Shorts eller lette bukser'],['👟','Lette sko']]}
@@ -154,11 +307,11 @@ if(rainy)message+=' Det regner, så vælg gerne vandtæt tøj.';if(snowy)message
 return {items,message};}
 let clothesSpeech='';let priorFocus=null;
 function renderClothes(){const box=el('outfits');box.replaceChildren();if(!currentWeather){el('popupWeather').textContent='Vejret kan ikke hentes lige nu';el('recommendation').textContent='Prøv igen om lidt, når vejroplysningerne er hentet.';el('speakClothesBtn').disabled=true;clothesSpeech='';return}const w=currentWeather;el('speakClothesBtn').disabled=false;const desc=(weatherCodeMap[w.code]||['Vejr'])[0].toLowerCase();el('popupWeather').textContent=`${cfg.name}: ${Math.round(w.temp)}° · ${desc} · Vind ${Math.round(w.wind)} km/t`;const result=getClothing(w);for(const [emoji,label] of result.items){const tile=document.createElement('div');tile.className='outfit';const symbol=document.createElement('span');symbol.className='outfitIcon';symbol.textContent=emoji;symbol.setAttribute('aria-hidden','true');const name=document.createElement('span');name.className='outfitLabel';name.textContent=label;tile.append(symbol,name);box.appendChild(tile)}el('recommendation').textContent=result.message;clothesSpeech=`Det er ${Math.round(w.temp)} grader og ${desc} i ${cfg.name}. ${result.message}`}
-function openClothes(){priorFocus=document.activeElement;renderClothes();el('clothesBackdrop').classList.add('open');el('clothesBackdrop').setAttribute('aria-hidden','false');el('closeClothesBtn').focus()}
+function openClothes(){priorFocus=document.activeElement;renderClothes();el('clothesBackdrop').classList.add('open');el('clothesBackdrop').setAttribute('aria-hidden','false');if(utterance)stopSpeech();el('closeClothesBtn').focus()}
 function closeClothes(){stopSpeech();el('clothesBackdrop').classList.remove('open');el('clothesBackdrop').setAttribute('aria-hidden','true');priorFocus?.focus?.()}
-el('clothesBtn').addEventListener('click',openClothes);el('closeClothesBtn').addEventListener('click',closeClothes);el('speakClothesBtn').addEventListener('click',()=>{if(clothesSpeech)speak(clothesSpeech)});el('clothesBackdrop').addEventListener('click',e=>{if(e.target===el('clothesBackdrop'))closeClothes()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&el('clothesBackdrop').classList.contains('open'))closeClothes()});
+el('clothesBtn').addEventListener('click',openClothes);el('closeClothesBtn').addEventListener('click',closeClothes);el('speakClothesBtn').addEventListener('click',()=>{if(clothesSpeech)speak(clothesSpeech,'speakClothesBtn')});el('clothesBackdrop').addEventListener('click',e=>{if(e.target===el('clothesBackdrop'))closeClothes()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&el('clothesBackdrop').classList.contains('open'))closeClothes()});
 
-let waiting=null,reloading=false;function maybeUpdate(){if(waiting&&!utterance&&!el('adminDialog').open&&!el('clothesBackdrop').classList.contains('open')&&!document.hidden){waiting.postMessage('ACTIVATE');waiting=null}}function apply(){el('placeName').textContent=cfg.name;document.querySelector('[aria-label="Ur"]').hidden=!cfg.showClock;document.querySelector('[aria-label="Vejr"]').hidden=!cfg.showWeather;document.querySelector('.wrap').classList.toggle('single',!cfg.showClock||!cfg.showWeather);el('clothesBtn').hidden=!cfg.showClothes;for(const id of ['speakClockBtn','speakWeatherBtn','speakClothesBtn'])el(id).hidden=!cfg.showSpeech}let taps=0,last=0,selectedCities=[],searchGeneration=0;el('adminTrigger').onclick=()=>{const now=Date.now();taps=now-last<850?taps+1:1;last=now;if(taps===3){taps=0;el('cityQuery').value=cfg.name;el('cityResults').replaceChildren();selectedCities=[];el('cityStatus').textContent='Valgt: '+cfg.name;el('adminError').textContent='';for(const k of ['showClock','showWeather','showClothes','showSpeech'])el(k).checked=cfg[k];el('adminDialog').showModal()}};el('searchCity').onclick=async()=>{const q=el('cityQuery').value.trim();if(q.length<2)return;const g=++searchGeneration;el('cityStatus').textContent='Søger…';selectedCities=[];el('cityResults').replaceChildren();try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=10&language=da&format=json');if(!r.ok)throw Error();const d=await r.json();if(g!==searchGeneration)return;selectedCities=d.results||[];selectedCities.forEach((c,i)=>{const o=new Option([c.name,c.admin1,c.country].filter(Boolean).join(', '),i);el('cityResults').add(o)});el('cityResults').selectedIndex=-1;el('cityStatus').textContent=selectedCities.length?'Vælg en by på listen':'Ingen byer fundet'}catch(e){if(g===searchGeneration)el('cityStatus').textContent='Søgning mislykkedes. Prøv igen.'}};el('saveAdmin').onclick=()=>{const next={...cfg};for(const k of ['showClock','showWeather','showClothes','showSpeech'])next[k]=el(k).checked;if(!next.showClock&&!next.showWeather){el('adminError').textContent='Vælg mindst ur eller vejr.';return}const c=selectedCities[el('cityResults').selectedIndex];if(c){next.name=c.name;next.lat=c.latitude;next.lon=c.longitude}else if(el('cityQuery').value.trim()!==cfg.name){el('adminError').textContent='Søg og vælg en by først.';return}try{localStorage.setItem(KEY,JSON.stringify(next))}catch(e){el('adminError').textContent='Kunne ikke gemme';return}const changed=next.lat!==cfg.lat||next.lon!==cfg.lon;cfg=next;apply();el('adminDialog').close();if(changed){weatherGeneration++;currentWeather=null;el('tempLine').textContent='—°';el('weatherSummary').textContent='Henter vejr…';el('weatherIcon').textContent='⛅';el('updatedLine').textContent='';fetchWeather()}maybeUpdate()};el('cancelAdmin').onclick=()=>el('adminDialog').close();el('adminDialog').addEventListener('close',()=>{searchGeneration++;maybeUpdate()});el('closeClothesBtn').addEventListener('click',maybeUpdate);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickClock();fetchWeather();maybeUpdate()}else if(utterance)stopSpeech()});apply();fetchWeather();if('serviceWorker'in navigator){let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloading){reloading=true;location.reload()}had=true});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{function check(){if(reg.waiting){waiting=reg.waiting;maybeUpdate()}}check();reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',check));setInterval(()=>reg.update().then(check).catch(()=>{}),60000)}).catch(console.warn)}
+let waiting=null,reloading=false;function maybeUpdate(){if(waiting&&!utterance&&!el('adminDialog').open&&!el('clothesBackdrop').classList.contains('open')&&!document.hidden){waiting.postMessage('ACTIVATE');waiting=null}}function apply(){el('placeName').textContent=cfg.name;document.querySelector('[aria-label="Ur"]').hidden=!cfg.showClock;document.querySelector('[aria-label="Vejr"]').hidden=!cfg.showWeather;document.querySelector('.wrap').classList.toggle('single',!cfg.showClock||!cfg.showWeather);el('clothesBtn').hidden=!cfg.showClothes;for(const id of ['speakClockBtn','speakWeatherBtn','speakClothesBtn'])el(id).hidden=!cfg.showSpeech;readFooter.hidden=!cfg.showSpeech||!cfg.showWeather;measureReadFooter()}let taps=0,last=0,selectedCities=[],searchGeneration=0;el('adminTrigger').onclick=()=>{const now=Date.now();taps=now-last<850?taps+1:1;last=now;if(taps===3){taps=0;vhViewOpen();el('cityQuery').value=cfg.name;el('cityResults').replaceChildren();selectedCities=[];el('cityStatus').textContent='Valgt: '+cfg.name;el('adminError').textContent='';for(const k of ['showClock','showWeather','showClothes','showSpeech'])el(k).checked=cfg[k];el('adminDialog').showModal();if(utterance)stopSpeech()}};el('searchCity').onclick=async()=>{const q=el('cityQuery').value.trim();if(q.length<2)return;const g=++searchGeneration;el('cityStatus').textContent='Søger…';selectedCities=[];el('cityResults').replaceChildren();try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=10&language=da&format=json');if(!r.ok)throw Error();const d=await r.json();if(g!==searchGeneration)return;selectedCities=d.results||[];selectedCities.forEach((c,i)=>{const o=new Option([c.name,c.admin1,c.country].filter(Boolean).join(', '),i);el('cityResults').add(o)});el('cityResults').selectedIndex=-1;el('cityStatus').textContent=selectedCities.length?'Vælg en by på listen':'Ingen byer fundet'}catch(e){if(g===searchGeneration)el('cityStatus').textContent='Søgning mislykkedes. Prøv igen.'}};el('saveAdmin').onclick=()=>{const next={...cfg};for(const k of ['showClock','showWeather','showClothes','showSpeech'])next[k]=el(k).checked;if(!next.showClock&&!next.showWeather){el('adminError').textContent='Vælg mindst ur eller vejr.';return}const c=selectedCities[el('cityResults').selectedIndex];if(c){next.name=c.name;next.lat=c.latitude;next.lon=c.longitude}else if(el('cityQuery').value.trim()!==cfg.name){el('adminError').textContent='Søg og vælg en by først.';return}try{localStorage.setItem(KEY,JSON.stringify(next));vhViewSave()}catch(e){el('adminError').textContent='Kunne ikke gemme';return}const changed=next.lat!==cfg.lat||next.lon!==cfg.lon;cfg=next;apply();el('adminDialog').close();if(changed){weatherGeneration++;currentWeather=null;el('tempLine').textContent='—°';el('weatherSummary').textContent='Henter vejr…';el('weatherIcon').textContent='⛅';el('updatedLine').textContent='';fetchWeather()}maybeUpdate()};el('cancelAdmin').onclick=()=>el('adminDialog').close();el('adminDialog').addEventListener('close',()=>{searchGeneration++;maybeUpdate()});el('closeClothesBtn').addEventListener('click',maybeUpdate);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickClock();fetchWeather();maybeUpdate()}else if(utterance)stopSpeech()});apply();fetchWeather();if('serviceWorker'in navigator){let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloading){reloading=true;location.reload()}had=true});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{function check(){if(reg.waiting){waiting=reg.waiting;maybeUpdate()}}check();reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',check));setInterval(()=>reg.update().then(check).catch(()=>{}),60000)}).catch(console.warn)}
 </script>
 </body>
 </html>
